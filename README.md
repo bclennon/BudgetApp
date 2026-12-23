@@ -6,7 +6,7 @@ A personal budgeting app. Track pay periods, bills, and daily spending — data 
 
 - **Google Sign-In** — Secure authentication via your Google account
 - **Cloud Storage** — Bills and settings are saved to Firestore and sync across all your devices/browsers
-- **Pay Periods** — Auto-generates 6 upcoming pay periods showing bills due, remaining balance, and daily spending allowance
+- **Pay Periods** — On each load, generates pay periods and bills for the next 24 months, alongside unarchived earlier periods, showing remaining balance and daily spending allowance
 - **Bills** — Add, edit, and delete recurring bills (name, due day, amount)
 - **Settings** — Configure paycheck amount, pay frequency, next payday, and target daily spending
 - **Backup & Sync** — Export/import your data as a `budget_backup.json` file for safekeeping or migration

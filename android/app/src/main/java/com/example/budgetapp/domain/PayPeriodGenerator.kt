@@ -62,6 +62,33 @@ fun nextPayday(current: String, frequency: Frequency): String {
 
 // ── Main generator ────────────────────────────────────────────────────────────
 
+fun generatePayPeriodsForNextTwoYears(
+    settings: PaySettings,
+    bills: List<Bill>,
+    today: String,
+    overrides: PeriodOverrides = emptyMap()
+): List<PayPeriod> {
+    val (year, month, day) = parseDate(today)
+    val endExclusive = java.util.Calendar.getInstance().apply {
+        clear()
+        set(year, month - 1, day)
+        add(java.util.Calendar.YEAR, 2)
+    }.let {
+        "%04d-%02d-%02d".format(
+            it.get(java.util.Calendar.YEAR),
+            it.get(java.util.Calendar.MONTH) + 1,
+            it.get(java.util.Calendar.DAY_OF_MONTH)
+        )
+    }
+    var start = settings.nextPayday
+    var count = 0
+    do {
+        count++
+        start = nextPayday(start, settings.frequency)
+    } while (start < endExclusive)
+    return generatePayPeriods(settings, bills, count, overrides)
+}
+
 fun generatePayPeriods(
     settings: PaySettings,
     bills: List<Bill>,

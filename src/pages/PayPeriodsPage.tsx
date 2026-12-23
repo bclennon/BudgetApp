@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import type { Bill, CreditCard, CreditCardPayment, PayPeriod, PaySettings, PeriodOverrides, PayPeriodOverride, BillPaymentStatus } from '../domain/models';
 import { emptyOverride, getPlannedCardPayments } from '../domain/models';
-import { generatePayPeriods, daysBetween } from '../domain/payPeriodGenerator';
+import { generatePayPeriodsForNextTwoYears, daysBetween } from '../domain/payPeriodGenerator';
 import { resolveDueDate } from '../domain/billDueDateResolver';
 
 function formatCents(cents: number): string {
@@ -939,12 +939,11 @@ export default function PayPeriodsPage({
     );
   }
 
-  const periods = generatePayPeriods(settings, bills, 24, overrides);
-  // Filter out archived periods — they are shown in the Archived tab instead.
-  const activePeriods = periods.filter((p) => !overrides[p.startDate]?.archived);
-
   const todayDate = new Date();
   const today = todayDate.toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
+  const periods = generatePayPeriodsForNextTwoYears(settings, bills, today, overrides);
+  // Filter out archived periods — they are shown in the Archived tab instead.
+  const activePeriods = periods.filter((p) => !overrides[p.startDate]?.archived);
 
   // Compute per-period adjusted credit card balances.
   // When a period plans to pay toward credit cards (even before marked

@@ -95,8 +95,8 @@ fun PayPeriodsScreen(viewModel: AppViewModel, navController: NavController) {
                 else -> {
                     val settings = uiState.settings!!
                     val today = todayDateString()
-                    val periods = remember(settings, uiState.bills, uiState.periodOverrides) {
-                        generatePayPeriods(settings, uiState.bills, 24, uiState.periodOverrides)
+                    val periods = remember(settings, uiState.bills, uiState.periodOverrides, today) {
+                        generatePayPeriodsForNextTwoYears(settings, uiState.bills, today, uiState.periodOverrides)
                             .filter { uiState.periodOverrides[it.startDate]?.archived != true }
                     }
                     val periodsWithCards = rememberAdjustedCards(

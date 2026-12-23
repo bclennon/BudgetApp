@@ -19,6 +19,44 @@ class PayPeriodGeneratorTest {
     )
 
     @Test
+    fun `rolling horizon covers two years for each frequency`() {
+        val bills = listOf(Bill(id = 1, name = "Rent", dayOfMonth = 20, amountCents = 100000))
+        for (frequency in Frequency.values()) {
+            val settings = makeSettings("2025-01-15", frequency)
+            val periods = generatePayPeriodsForNextTwoYears(settings, bills, "2026-12-22")
+            assertEquals("2025-01-15", periods.first().startDate)
+            assertTrue(periods.last().startDate < "2028-12-22")
+            assertTrue(periods.last().endDate >= "2028-12-21")
+            assertTrue(periods.flatMap { it.bills }.any { it.dueDate == "2028-12-20" })
+            val later = generatePayPeriodsForNextTwoYears(settings, bills, "2027-03-22")
+            assertTrue(later.last().endDate >= "2029-03-21")
+            assertTrue(later.size > periods.size)
+        }
+    }
+
+    @Test
+    fun `rolling horizon clamps leap day and preserves overrides`() {
+        val overrides: PeriodOverrides = mapOf(
+            "2026-02-01" to PayPeriodOverride(paycheckAmountCents = 12345)
+        )
+        val periods = generatePayPeriodsForNextTwoYears(
+            makeSettings("2024-02-01", Frequency.MONTHLY), emptyList(), "2024-02-29", overrides
+        )
+        assertEquals("2026-02-01", periods.last().startDate)
+        assertEquals("2026-02-28", periods.last().endDate)
+        assertEquals(12345, periods.last().paycheckAmountCents)
+    }
+
+    @Test
+    fun `rolling horizon retains future configured payday`() {
+        val periods = generatePayPeriodsForNextTwoYears(
+            makeSettings("2030-01-01", Frequency.MONTHLY), emptyList(), "2026-12-22"
+        )
+        assertEquals(1, periods.size)
+        assertEquals("2030-01-01", periods.first().startDate)
+    }
+
+    @Test
     fun `weekly 3 periods from 2024-01-01`() {
         val periods = generatePayPeriods(makeSettings("2024-01-01", Frequency.WEEKLY), emptyList(), 3)
         assertEquals(3, periods.size)

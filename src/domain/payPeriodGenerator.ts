@@ -51,6 +51,24 @@ export function nextPayday(current: string, frequency: Frequency): string {
   }
 }
 
+export function generatePayPeriodsForNextTwoYears(
+  settings: PaySettings,
+  bills: Bill[],
+  today: string,
+  overrides: PeriodOverrides = {},
+): PayPeriod[] {
+  const { year, month, day } = parseDate(today);
+  const lastDay = new Date(Date.UTC(year + 2, month, 0)).getUTCDate();
+  const endExclusive = `${year + 2}-${String(month).padStart(2, '0')}-${String(Math.min(day, lastDay)).padStart(2, '0')}`;
+  let start = settings.nextPayday;
+  let count = 0;
+  do {
+    count++;
+    start = nextPayday(start, settings.frequency);
+  } while (start < endExclusive);
+  return generatePayPeriods(settings, bills, count, overrides);
+}
+
 export function generatePayPeriods(
   settings: PaySettings,
   bills: Bill[],
