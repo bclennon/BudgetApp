@@ -158,7 +158,7 @@ fun PeriodCard(
     onAddOneTimeBill: (name: String, amountCents: Int, dueDate: String) -> Unit,
     onRemoveOneTimeBill: (billId: String) -> Unit,
     onSetCreditCardPaymentStatus: (cardId: String, status: BillPaymentStatus?) -> Unit,
-    onArchive: () -> Unit
+    onArchive: (() -> Unit)?
 ) {
     var expanded by remember(period.startDate) { mutableStateOf(false) }
     val isCurrent = today >= period.startDate && today <= period.endDate
@@ -335,7 +335,7 @@ fun PeriodCard(
                             onClick = { showAddOneTimeBill = true },
                             modifier = Modifier.weight(1f)
                         ) { Text("+ One-time Bill") }
-                        if (isPast || isCurrent) {
+                        if (onArchive != null) {
                             OutlinedButton(
                                 onClick = { showArchiveConfirm = true },
                                 modifier = Modifier.weight(1f)
@@ -366,7 +366,7 @@ fun PeriodCard(
             text = { Text("Archive this pay period? It will be moved to Archived Periods.") },
             confirmButton = {
                 TextButton(onClick = {
-                    onArchive()
+                    onArchive?.invoke()
                     showArchiveConfirm = false
                 }) { Text("Archive") }
             },

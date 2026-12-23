@@ -542,7 +542,7 @@ export function PeriodCard({
           {formatDate(period.startDate)} – {formatDate(period.endDate)}
         </span>
         <span className="period-days">{period.daysInPeriod} days</span>
-        {onArchive && period.endDate < today && (
+        {onArchive && (
           <button
             className="btn-xs btn-archive"
             onClick={onArchive}

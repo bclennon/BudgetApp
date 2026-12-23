@@ -38,15 +38,13 @@ fun ArchivedPeriodsScreen(viewModel: AppViewModel, navController: NavController)
         }
 
         val archivedPeriods = remember(settings, uiState.bills, uiState.periodOverrides) {
-            val startDates = uiState.periodOverrides
+            uiState.periodOverrides
                 .filter { it.value.archived }
                 .keys
-                .toList()
-            if (startDates.isEmpty()) return@remember emptyList()
-            val earliest = startDates.min()
-            val startSettings = settings.copy(nextPayday = earliest)
-            generatePayPeriods(startSettings, uiState.bills, 200, uiState.periodOverrides)
-                .filter { uiState.periodOverrides[it.startDate]?.archived == true }
+                .sorted()
+                .flatMap { start ->
+                    generatePayPeriods(settings.copy(nextPayday = start), uiState.bills, 1, uiState.periodOverrides)
+                }
         }
 
         if (archivedPeriods.isEmpty()) {
@@ -57,7 +55,7 @@ fun ArchivedPeriodsScreen(viewModel: AppViewModel, navController: NavController)
                 ) {
                     Text("No archived pay periods yet.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("Use the Archive button on a past pay period to move it here.",
+                    Text("Use the Archive button on a pay period to move it here.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall)
                 }
@@ -144,7 +142,7 @@ private fun ArchivedPeriodCard(
                 onAddOneTimeBill = onAddOneTimeBill,
                 onRemoveOneTimeBill = onRemoveOneTimeBill,
                 onSetCreditCardPaymentStatus = onSetCreditCardPaymentStatus,
-                onArchive = {} // Already archived — no-op
+                onArchive = null
             )
 
             Row(

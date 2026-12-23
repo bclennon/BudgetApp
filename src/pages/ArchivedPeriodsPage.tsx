@@ -41,16 +41,11 @@ export default function ArchivedPeriodsPage({
   const todayDate = new Date();
   const today = todayDate.toLocaleDateString('en-CA'); // YYYY-MM-DD in local time
 
-  // Generate periods starting from the earliest archived date so that all
-  // archived periods appear in the list regardless of the current nextPayday.
-  // A count of 200 covers many years of periods at any frequency.
   const archivedPeriods: PayPeriod[] = useMemo(() => {
-    const startDates = Object.keys(overrides).filter((d) => overrides[d].archived === true);
-    if (startDates.length === 0) return [];
-    const earliest = [...startDates].sort()[0];
-    const startSettings = { ...settings, nextPayday: earliest };
-    const allPeriods = generatePayPeriods(startSettings, bills, 200, overrides);
-    return allPeriods.filter((p) => overrides[p.startDate]?.archived === true);
+    return Object.keys(overrides)
+      .filter((d) => overrides[d].archived === true)
+      .sort()
+      .flatMap((nextPayday) => generatePayPeriods({ ...settings, nextPayday }, bills, 1, overrides));
   }, [settings, bills, overrides]);
 
   if (archivedPeriods.length === 0) {
@@ -61,7 +56,7 @@ export default function ArchivedPeriodsPage({
         </div>
         <div className="empty-state">
           <p>No archived pay periods yet.</p>
-          <p>Use the <strong>📦 Archive</strong> button on a past pay period to move it here.</p>
+          <p>Use the <strong>📦 Archive</strong> button on a pay period to move it here.</p>
         </div>
       </div>
     );
